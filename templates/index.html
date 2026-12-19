@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0b0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Tgetter</title>
+    <link rel="icon" href="/static/icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/static/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Tgetter" />
+    <meta name="application-name" content="Tgetter" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/app.css?v=14" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">T</span>
+        <div>
+          <strong>Tgetter</strong>
+          <small>busca + qBit</small>
+        </div>
+      </div>
+      <button class="pill" id="qbit-pill" type="button">qBit</button>
+    </header>
+
+    <main>
+      <section class="view is-active" id="view-search" data-view="search">
+        <aside class="card install" id="install-bar">
+          <div>
+            <b>Atalho no celular</b>
+            <p>Abre como app, sem a barra do navegador.</p>
+          </div>
+          <button type="button" id="install-btn">Instalar</button>
+        </aside>
+        <form class="search" id="search-form" autocomplete="off">
+          <input
+            id="q"
+            name="q"
+            type="search"
+            enterkeyhint="search"
+            placeholder="O que você quer baixar?"
+            required
+            minlength="2"
+          />
+          <button type="submit" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
+              />
+            </svg>
+          </button>
+        </form>
+        <div class="chips" id="cats"></div>
+        <div class="toolbar">
+          <label class="check">
+            <input type="checkbox" id="recent" />
+            Só vistos há 7 dias
+          </label>
+          <select id="sort">
+            <option value="seeders">Mais seeds</option>
+            <option value="size">Maior tamanho</option>
+            <option value="date">Mais recente</option>
+          </select>
+        </div>
+        <p class="status-line" id="search-status">Busca em várias fontes e manda o magnet pro qBittorrent.</p>
+        <div class="list" id="results"></div>
+        <button class="ghost wide hidden" id="more" type="button">Carregar mais</button>
+      </section>
+
+      <section class="view" id="view-queue" data-view="queue">
+        <div class="section-head">
+          <h1>Fila</h1>
+          <div class="queue-tools">
+            <label class="sr-only" for="queue-sort">Ordenar fila</label>
+            <select id="queue-sort" aria-label="Ordenar fila">
+              <option value="progress">Mais progresso</option>
+              <option value="active">Baixando agora</option>
+              <option value="speed">Mais rápido</option>
+              <option value="eta">Menos tempo</option>
+              <option value="left">Menos progresso</option>
+              <option value="size">Maior tamanho</option>
+              <option value="name">Nome A–Z</option>
+              <option value="recent">Mais recente</option>
+            </select>
+            <button class="ghost" id="refresh-queue" type="button">Atualizar</button>
+          </div>
+        </div>
+        <div class="list" id="queue"></div>
+      </section>
+
+      <section class="view" id="view-settings" data-view="settings">
+        <div class="section-head">
+          <h1>Ajustes</h1>
+        </div>
+        <form class="card form" id="qbit-form">
+          <h2>qBittorrent</h2>
+          <label>
+            Endereço do WebUI
+            <input id="qbit-host" name="host" type="url" placeholder="http://127.0.0.1:8080" />
+          </label>
+          <div class="row">
+            <label>
+              Usuário
+              <input id="qbit-user" name="username" autocomplete="username" />
+            </label>
+            <label>
+              Senha
+              <input id="qbit-pass" name="password" type="password" autocomplete="current-password" />
+            </label>
+          </div>
+          <div class="row actions">
+            <button class="ghost" id="test-qbit" type="button">Testar</button>
+            <button type="submit">Salvar</button>
+          </div>
+          <p class="hint" id="qbit-hint"></p>
+        </form>
+
+        <form class="card form" id="defaults-form">
+          <h2>Busca e envio</h2>
+          <label>
+            Pasta padrão
+            <input id="default-path" name="save_path" placeholder="/downloads/filmes" />
+          </label>
+          <label>
+            Categoria padrão no qBit
+            <input id="default-cat" name="category" placeholder="filmes" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="hide-xxx" checked />
+            Esconder XXX no Knaben
+          </label>
+          <label class="check">
+            <input type="checkbox" id="hide-unsafe" checked />
+            Esconder resultados inseguros/antigos
+          </label>
+          <label class="check">
+            <input type="checkbox" id="hdd-mode" />
+            Disco lento (HD)
+          </label>
+          <p class="hint">No HD, baixa um torrent por vez, grava em sequência e pré-aloca o arquivo. Sem isso o disco fica pulando de um lado pro outro.</p>
+          <label class="check">
+            <input type="checkbox" id="ssd-staging" />
+            Usar o SSD como área de 10 GB e copiar pro HD depois
+          </label>
+          <p class="hint">O incompleto vai pro SSD. Quando acaba, o qBit move pro HD. Não copia peça por peça ao mesmo tempo — o paralelo é baixar o próximo no SSD enquanto o anterior está sendo copiado, se ainda couber nos 10 GB. Filme maior que isso vai direto pro HD.</p>
+          <label class="check">
+            <input type="checkbox" id="notify-done" checked />
+            Avisar quando o download acabar
+          </label>
+          <p class="hint" id="notify-hint">O aviso aparece no app. Se o celular deixar, também manda notificação.</p>
+          <div>
+            <h3 class="subhead">Fontes de busca</h3>
+            <p class="hint">Mais fontes = mais seeds. Se alguma falhar, as outras continuam.</p>
+            <div class="sources" id="sources"></div>
+          </div>
+          <button type="submit">Salvar preferências</button>
+        </form>
+
+        <section class="card form">
+          <h2>Atalho no celular</h2>
+          <p class="hint" id="install-hint">Dá para colocar o Tgetter na tela inicial, igual um app.</p>
+          <button class="ghost" id="install-help" type="button">Como instalar</button>
+        </section>
+
+        <section class="card form">
+          <h2>Pastas favoritas</h2>
+          <p class="hint">Essas pastas aparecem na hora de mandar o torrent.</p>
+          <div id="folders"></div>
+          <div class="row">
+            <label>
+              Apelido
+              <input id="folder-label" placeholder="Filmes" />
+            </label>
+            <label>
+              Caminho
+              <input id="folder-path" placeholder="/data/filmes" />
+            </label>
+          </div>
+          <button class="ghost" id="add-folder" type="button">Adicionar pasta</button>
+        </section>
+      </section>
+    </main>
+
+    <nav class="dock">
+      <button class="is-active" data-go="search" type="button">Buscar</button>
+      <button data-go="queue" type="button">Fila</button>
+      <button data-go="settings" type="button">Ajustes</button>
+    </nav>
+
+    <div class="sheet hidden" id="sheet" aria-hidden="true">
+      <div class="sheet-backdrop" data-close="sheet"></div>
+      <div class="sheet-card" role="dialog" aria-labelledby="sheet-title">
+        <div class="grab"></div>
+        <h2 id="sheet-title">Mandar pro qBit</h2>
+        <p class="muted" id="sheet-sub"></p>
+        <form id="send-form">
+          <label>
+            Pasta de destino
+            <input id="send-path" name="save_path" placeholder="/downloads" />
+          </label>
+          <div class="chips" id="folder-chips"></div>
+          <label>
+            Nome do torrent
+            <input id="send-name" name="torrent_name" />
+          </label>
+          <label>
+            Nome do arquivo / pasta
+            <input id="send-content" name="content_name" placeholder="Opcional. Ex.: Interstellar (2014)" />
+          </label>
+          <p class="hint">Se tiver um arquivo só, isso vira o nome do arquivo. Se tiver vários, vira a pasta raiz.</p>
+          <label>
+            Categoria no qBit
+            <input id="send-cat" name="category" list="qbit-cats" />
+            <datalist id="qbit-cats"></datalist>
+          </label>
+          <label>
+            Layout
+            <select id="send-layout" name="content_layout">
+              <option value="Original">Original</option>
+              <option value="Subfolder">Criar subpasta</option>
+              <option value="NoSubfolder">Sem subpasta</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="send-paused" name="paused" />
+            Adicionar pausado
+          </label>
+          <label class="check">
+            <input type="checkbox" id="send-seq" name="sequential" />
+            Download sequencial
+          </label>
+          <div class="row actions">
+            <button class="ghost" type="button" data-close="sheet">Cancelar</button>
+            <button type="submit">Enviar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="sheet hidden" id="install-sheet" aria-hidden="true">
+      <div class="sheet-backdrop" data-close="install-sheet"></div>
+      <div class="sheet-card" role="dialog" aria-labelledby="install-title">
+        <div class="grab"></div>
+        <h2 id="install-title">Colocar na tela inicial</h2>
+        <ol class="steps" id="install-steps"></ol>
+        <div class="row actions">
+          <button class="ghost" type="button" data-close="install-sheet">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+    <div class="done-pop hidden" id="done-pop" role="status">
+      <div>
+        <b>Download pronto</b>
+        <p id="done-pop-text"></p>
+      </div>
+      <button type="button" id="done-pop-go">Fila</button>
+    </div>
+    <div class="cover-pop hidden" id="cover-pop" aria-hidden="true">
+      <button class="cover-pop-backdrop" type="button" data-close="cover-pop" aria-label="Fechar capa"></button>
+      <figure class="cover-pop-card">
+        <img id="cover-pop-img" alt="" />
+        <figcaption id="cover-pop-title"></figcaption>
+      </figure>
+    </div>
+    <script src="/static/js/app.js?v=13" defer></script>
+  </body>
+</html>
