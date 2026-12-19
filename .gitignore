@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.env
+data/settings.json
+data/posters.json
+data/*.lock
+.DS_Store
+*.log
+.idea/
+.vscode/
+.cursor/

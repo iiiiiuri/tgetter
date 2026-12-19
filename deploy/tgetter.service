@@ -1,0 +1,16 @@
+[Unit]
+Description=Tgetter
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/tgetter/start.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+WorkingDirectory=%h/tgetter
+Environment=TGETTER_HOST=0.0.0.0
+Environment=TGETTER_PORT=8787
+
+[Install]
+WantedBy=default.target
